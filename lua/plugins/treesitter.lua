@@ -2,46 +2,61 @@
 
 return {
 	"nvim-treesitter/nvim-treesitter",
+	branch = "main", -- master is archived and incompatible with Neovim 0.12
+	lazy = false, -- main branch does not support lazy-loading
 
-	build = function()
-		require("nvim-treesitter.install").update({ with_sync = true })
-	end,
+	build = ":TSUpdate",
 
 	config = function()
-		require("nvim-treesitter.configs").setup({
-			-- Parsers to auto-install
-			ensure_installed = {
-				"python",
-				"java",
-				"lua",
-				"c",
-				"cpp",
-				"c_sharp", -- For C# (omnisharp)
-				"bash",
-				"javascript",
-				"typescript",
-				"tsx",
-				"html",
-				"css",
-				"json",
-				"yaml",
-				"toml",
-				"xml",
-				"markdown",
-				"swift",
-			},
+		local ts = require("nvim-treesitter")
 
-			-- Enable syntax highlighting
-			highlight = { enable = true },
+		-- Parsers to install (no-op for ones already installed)
+		ts.install({
+			"python",
+			"java",
+			"lua",
+			"c",
+			"cpp",
+			"c_sharp", -- For C# (omnisharp)
+			"bash",
+			"javascript",
+			"typescript",
+			"tsx",
+			"html",
+			"css",
+			"json",
+			"yaml",
+			"toml",
+			"xml",
+			"markdown",
+			"swift",
+		})
 
-			-- Enable smart indentation
-			indent = { enable = true },
+		-- Enable syntax highlighting and smart indentation per buffer
+		local function attach(buf, lang)
+			if not vim.api.nvim_buf_is_valid(buf) or not pcall(vim.treesitter.start, buf, lang) then
+				return
+			end
+			vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		end
 
-			-- Enable Treesitter-based folding (optional - if you prefer this over your custom logic)
-			-- fold = { enable = true },
+		vim.api.nvim_create_autocmd("FileType", {
+			group = vim.api.nvim_create_augroup("TreesitterSetup", { clear = true }),
+			callback = function(args)
+				local lang = vim.treesitter.language.get_lang(args.match)
+				if not lang then
+					return
+				end
 
-			-- Auto-install missing parsers
-			auto_install = true,
+				if vim.treesitter.language.add(lang) then
+					attach(args.buf, lang)
+				-- Auto-install missing parsers
+				elseif vim.tbl_contains(ts.get_available(), lang) then
+					ts.install(lang):await(function()
+						attach(args.buf, lang)
+					end)
+				end
+			end,
 		})
 
 		-- Custom fold text function to show function signatures

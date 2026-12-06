@@ -14,7 +14,11 @@ return {
 			snippets = { preset = "luasnip" },
 
 			completion = {
-				ghost_text = { enabled = true },
+				ghost_text = {
+					enabled = function()
+						return not vim.g.ai_completion
+					end,
+				},
 				menu = {
 					border = "rounded",
 					draw = {

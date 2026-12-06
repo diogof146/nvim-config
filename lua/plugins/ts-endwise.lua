@@ -3,15 +3,8 @@
 return {
 	"RRethy/nvim-treesitter-endwise",
 
+	-- No setup needed: attaches automatically to buffers with an active treesitter parser
 	dependencies = {
 		"nvim-treesitter/nvim-treesitter",
 	},
-
-	config = function()
-		require("nvim-treesitter.configs").setup({
-			endwise = {
-				enable = true,
-			},
-		})
-	end,
 }

@@ -2,13 +2,19 @@
 -- Handles LSP client setup, keybindings, and server initialization
 
 return {
-	"hrsh7th/cmp-nvim-lsp",
+	"neovim/nvim-lspconfig",
 
 	dependencies = {
-		"hrsh7th/nvim-cmp",
+		"saghen/blink.cmp",
 	},
 
 	config = function()
+		-- Remove Neovim's built-in gr* LSP maps (all duplicated below) so `gr` doesn't wait for a second key
+		for _, key in ipairs({ "grn", "grr", "gri", "gra", "grt", "grx" }) do
+			pcall(vim.keymap.del, { "n", "x" }, key)
+			pcall(vim.keymap.del, "n", key)
+		end
+
 		-- Initialize diagnostics visibility state
 		if vim.g.diagnostics_visible == nil then
 			vim.g.diagnostics_visible = false
@@ -36,7 +42,7 @@ return {
 
 		-- CAPABILITIES SETUP
 
-		-- Extend base LSP capabilities with nvim-cmp features for better completions
+		-- Extend base LSP capabilities with blink.cmp features for better completions
 		local capabilities = require("blink.cmp").get_lsp_capabilities()
 
 		-- Map server names to their config file names in lua/lsp/
@@ -66,7 +72,7 @@ return {
 			local ok, server_config = pcall(require, config_path)
 
 			if ok then
-				-- Merge nvim-cmp capabilities with server config
+				-- Merge blink.cmp capabilities with server config
 				server_config.capabilities = capabilities
 				vim.lsp.config(server_name, server_config)
 			else
@@ -74,6 +80,8 @@ return {
 				vim.notify("Could not load LSP config for " .. server_name, vim.log.levels.WARN)
 			end
 		end
+
+		local format_group = vim.api.nvim_create_augroup("LspFormatOnSave", { clear = true })
 
 		-- Sets up keybindings and features when LSP attaches to a buffer
 		vim.api.nvim_create_autocmd("LspAttach", {
@@ -105,22 +113,38 @@ return {
 				map("n", "<leader>ca", vim.lsp.buf.code_action, "Code Action")
 				map("n", "<localleader>r", vim.lsp.buf.rename, "Rename Symbol")
 
-				-- Symbols & Workspace
+				-- Symbols
 				map("n", "<leader>ds", vim.lsp.buf.document_symbol, "Document Symbols")
-				map("n", "<leader>ws", vim.lsp.buf.workspace_symbol, "Workspace Symbols")
 
 				-- Diagnostics
 				map("n", "<leader>dg", vim.diagnostic.open_float, "Show Diagnostic")
-				map("n", "<Leader>jd", vim.diagnostic.goto_next, "Next Diagnostic")
-				map("n", "<Leader>kd", vim.diagnostic.goto_prev, "Previous Diagnostic")
+				map("n", "<Leader>jd", function()
+					vim.diagnostic.jump({ count = 1, float = true })
+				end, "Next Diagnostic")
+				map("n", "<Leader>kd", function()
+					vim.diagnostic.jump({ count = -1, float = true })
+				end, "Previous Diagnostic")
 				map("n", "<leader>dq", vim.diagnostic.setloclist, "Diagnostics to Location List")
 
-				-- Format on Save
-				if client.server_capabilities.documentFormattingProvider then
+				-- Format on Save (one hook per buffer, replaced on re-attach instead of stacking)
+				if client:supports_method("textDocument/formatting", bufnr) then
+					vim.api.nvim_clear_autocmds({ group = format_group, buffer = bufnr })
 					vim.api.nvim_create_autocmd("BufWritePre", {
+						group = format_group,
 						buffer = bufnr,
 						callback = function()
-							vim.lsp.buf.format({ bufnr = bufnr })
+							-- Prefer none-ls (stylua, prettier, swiftformat) over the server's own formatter
+							local use_null_ls = #vim.lsp.get_clients({
+								bufnr = bufnr,
+								name = "null-ls",
+								method = "textDocument/formatting",
+							}) > 0
+							vim.lsp.buf.format({
+								bufnr = bufnr,
+								filter = function(c)
+									return not use_null_ls or c.name == "null-ls"
+								end,
+							})
 						end,
 					})
 				end

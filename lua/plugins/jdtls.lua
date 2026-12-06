@@ -202,11 +202,11 @@ return {
 					},
 				},
 
-				-- Capabilities from nvim-cmp
+				-- Capabilities from blink.cmp
 				capabilities = (function()
-					local has_cmp, cmp_lsp = pcall(require, "cmp_nvim_lsp")
-					if has_cmp then
-						return cmp_lsp.default_capabilities()
+					local has_blink, blink = pcall(require, "blink.cmp")
+					if has_blink then
+						return blink.get_lsp_capabilities()
 					else
 						return vim.lsp.protocol.make_client_capabilities()
 					end
@@ -253,14 +253,6 @@ return {
 				flags = {
 					allow_incremental_sync = true,
 					server_side_fuzzy_completion = true,
-				},
-
-				handlers = {
-					["textDocument/signatureHelp"] = vim.lsp.with(
-						vim.lsp.handlers.signature_help,
-						{ border = "rounded" }
-					),
-					["textDocument/hover"] = vim.lsp.with(vim.lsp.handlers.hover, { border = "rounded" }),
 				},
 			}
 

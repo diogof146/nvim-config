@@ -32,7 +32,7 @@ return {
 			local root_file = vim.fs.find({ ".git", "pom.xml", "package.json", "Makefile" }, {
 				path = current_dir,
 				upward = true,
-				stop = vim.loop.os_homedir(),
+				stop = vim.uv.os_homedir(),
 			})[1]
 
 			if root_file then

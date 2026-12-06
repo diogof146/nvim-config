@@ -279,9 +279,9 @@ return {
 			else
 				-- Neo-tree is closed, open it in current buffer's directory
 				local current_file = vim.api.nvim_buf_get_name(0)
-				if current_file and current_file ~= "" and not current_file:match("^neo%-tree") then
-					-- Get the directory of current buffer
-					local current_dir = vim.fn.fnamemodify(current_file, ":h")
+				local current_dir = current_file ~= "" and vim.fn.fnamemodify(current_file, ":h") or ""
+				-- Only use the buffer's dir for real files (not terminals etc.) whose dir exists
+				if vim.bo.buftype == "" and vim.fn.isdirectory(current_dir) == 1 then
 					require("neo-tree.command").execute({
 						action = "show",
 						source = "filesystem",

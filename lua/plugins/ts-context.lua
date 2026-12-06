@@ -19,10 +19,5 @@ return {
 			mode = "cursor", -- Show context of cursor position
 			separator = nil, -- No separator line
 		})
-
-		-- Toggle context visibility
-		vim.keymap.set("n", "<leader>tc", function()
-			require("treesitter-context").toggle()
-		end, { desc = "Toggle Treesitter Context" })
 	end,
 }

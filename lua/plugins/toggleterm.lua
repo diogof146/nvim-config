@@ -336,20 +336,25 @@ return {
 				end
 			end,
 
+			-- Solid background for float terminals (theme's Normal/NormalFloat are transparent)
+			highlights = {
+				NormalFloat = { guibg = "#000000" },
+				FloatBorder = { guifg = "#00ced1", guibg = "#000000" },
+			},
+
 			-- Configuration for floating terminal windows
 			float_opts = {
 				border = "curved", -- Curved border
 				width = 160, -- Width of the floating window
 				height = 40, -- Height of the floating window
-				winblend = 10, -- Transparency of the floating window
+				winblend = 0, -- No transparency
 			},
 
 			-- Default terminal settings
 			direction = "float", -- Use a floating window for the terminal
 			close_on_exit = false, -- Keep the terminal open even after the process exits
 			auto_scroll = true, -- Automatically scroll the terminal
-			shade_terminals = true, -- Shade the terminal background for better contrast
-			shade_factor = 2, -- Amount of shading applied to terminal windows
+			shade_terminals = false, -- Can't shade a transparent Normal bg; float bg set via highlights
 			shell = vim.o.shell, -- Use the default shell specified in Neovim settings
 			start_in_insert = true, -- Start in insert mode when the terminal opens
 			insert_mappings = true, -- Enable insert mode key mappings for the terminal
