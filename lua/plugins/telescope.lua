@@ -2,7 +2,7 @@
 
 return {
 	"nvim-telescope/telescope.nvim",
-	branch = "0.1.x",
+	version = "*", -- Latest release
 	dependencies = {
 		"nvim-lua/plenary.nvim", -- Required for async operations and utility functions
 		"nvim-telescope/telescope-ui-select.nvim", -- Enhanced UI for selections

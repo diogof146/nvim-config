@@ -19,6 +19,7 @@ return {
         -- Add other languages you commonly use
         python = { template = { annotation_convention = "google_docstrings" } },
         lua = { template = { annotation_convention = "emmylua" } },
+        cs = { template = { annotation_convention = "xmldoc" } },
         -- Add other languages as needed...
       },
     })

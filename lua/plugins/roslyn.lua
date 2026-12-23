@@ -1,6 +1,6 @@
 return {
 	"seblyng/roslyn.nvim",
-	ft = "cs",
+	lazy = false, -- With `ft`, the server starts before the settings below are applied
 	opts = {
 
 		filewatching = "roslyn",

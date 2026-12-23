@@ -37,7 +37,10 @@ return {
 			if not vim.api.nvim_buf_is_valid(buf) or not pcall(vim.treesitter.start, buf, lang) then
 				return
 			end
-			vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+			-- Languages without indent rules (like C#) keep Neovim's own indentation
+			if vim.treesitter.query.get(lang, "indents") then
+				vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+			end
 		end
 
 		vim.api.nvim_create_autocmd("FileType", {
